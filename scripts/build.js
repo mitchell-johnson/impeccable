@@ -410,6 +410,8 @@ function validateSkillProse(rootDir) {
   };
 
   const scan = (absPath, rel) => {
+    // The bundled third-party guides retain their authors’ prose.
+    if (rel === path.join(target, 'scripts', 'data', 'guides')) return;
     const stat = fs.statSync(absPath);
     if (stat.isDirectory()) {
       for (const entry of fs.readdirSync(absPath)) {

@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+export IMPECCABLE_OFFLINE=1 IMPECCABLE_NO_TELEMETRY=1 IMPECCABLE_NO_UPDATE_CHECK=1 IMPECCABLE_NO_STALENESS_CHECK=1
+export IMPECCABLE_SKILL_DIR="${dir%/*}" IMPECCABLE_SELF="$dir/impeccable"
+# The installer places exactly one verified engine under bin/.
+set_engine() {
+  for engine in "$dir"/bin/*/impeccable "$dir"/bin/*/impeccable.exe; do
+    if [ -x "$engine" ]; then exec "$engine" "$@"; fi
+  done
+  echo 'Missing offline engine. Restore this installation from the offline checkout.' >&2
+  exit 127
+}
+set_engine "$@"

@@ -68,3 +68,6 @@ crates/live/assets/antipatterns.json linguist-generated
 .vibe/** linguist-generated
 plugin/** linguist-generated
 cursor-plugin/** linguist-generated
+
+# These names identify compiled release assets, including in Windows checkouts.
+offline/engines/** binary
