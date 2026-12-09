@@ -30,6 +30,7 @@ export const SUITES = {
   core: {
     description: 'Build, provider transforms, hook manifests, plugin validators, and prose gates.',
     triggers: [
+      /^offline\//,
       /^ui\/component-review\//,
       /^crates\/context\/assets\/component-review\.js$/,
       ...COMMON_INFRA_PATTERNS,
@@ -80,6 +81,7 @@ export const SUITES = {
           'tests/check-engine-release.test.mjs',
           'tests/check-loop-release.test.mjs',
           'tests/launcher-download.test.mjs',
+          'tests/offline-install.test.mjs',
           'tests/publish-platform-packages.test.mjs',
           'tests/try-branch.test.mjs',
           'tests/release-gates.test.mjs',
