@@ -23,7 +23,7 @@ pub fn write_atomic(path: impl AsRef<Path>, bytes: &[u8]) -> std::io::Result<()>
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.subsec_nanos())
         .unwrap_or(0);
-    let temp = dir.join(format!(".{name}.{}.{nanos}.tmp", std::process::id()));
+    let temp = dir.join(format!(".{name}.{}.{nanos}.tmp", crate::local_process_id()));
     let result = (|| {
         // A dangling link can point into a directory that does not exist yet
         // (a first-time dotfiles checkout); callers only create the link's own

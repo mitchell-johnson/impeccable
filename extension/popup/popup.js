@@ -585,7 +585,6 @@ async function loadRules() {
 // Firefox's popup alone has this link; in Chrome's panel Report an issue is in the cog. The same address as there
 // (walks/panel/panel.js `helpUrl`): a new issue on the public repository, with the extension's version and nothing of
 // the person or the page.
-document.getElementById('scan-issue')?.setAttribute('href', `https://github.com/pbakaus/impeccable/issues/new?${new URLSearchParams({ body: `Extension version: ${chrome.runtime.getManifest?.()?.version ?? 'unknown'}\n\n` })}`);
 
 prefs.hidden = true;
 show();

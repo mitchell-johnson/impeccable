@@ -49,7 +49,7 @@ Frontmatter rules:
 
 Run when `new-work` found an undocumented incumbent system, when a new world's first build finishes, when `DESIGN.md` has drifted, or before a major redesign.
 
-If `DESIGN.md` already exists, **do not silently overwrite it**. Show the user the existing file first. {{ask_instruction}} Offer refresh, overwrite, or merge. The sole exception is the first build on a seeded world, which refreshes automatically without asking.
+If `DESIGN.md` already exists, **do not silently overwrite it**. Show the user the existing file first. Ask the user directly. Offer refresh, overwrite, or merge. The sole exception is the first build on a seeded world, which refreshes automatically without asking.
 
 A `DESIGN.md` seeded by `impeccable world` carries `world: "<id>"` in frontmatter and `seededFrom` in its sidecar. Preserve both unchanged across refreshes, overwrites, and merges; drop them only when an explicit redesign replaced that world (its direction roll passed `--replace-world`). They are the only provenance keys kept outside the schemas below.
 

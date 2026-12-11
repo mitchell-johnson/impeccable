@@ -37,7 +37,7 @@ pub fn random_hex32() -> Option<String> {
 pub fn new_key() -> String {
     random_hex32().unwrap_or_else(|| {
         let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
-        hex(&Sha256::digest(format!("{}:{}", t, std::process::id()).as_bytes())[..16])
+        hex(&Sha256::digest(format!("{}:{}", t, crate::local_process_id()).as_bytes())[..16])
     })
 }
 

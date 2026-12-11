@@ -1,0 +1,14 @@
+{
+  "id": "print-room",
+  "name": "Print Room",
+  "lineage": "Letterpress proof sheet",
+  "layout": "A large headline plate above a staggered column of proof impressions.",
+  "material": "Uncoated ivory stock, dense black ink and vermilion registration marks.",
+  "typography": "Heavy slab-serif headlines with small sans-serif production notes.",
+  "behavior": "Separate proof from annotations. Use a numbered margin for revisions, moving notes below their proof on mobile.",
+  "palette": [
+    "#fff6df",
+    "#231e1a",
+    "#a63222"
+  ]
+}

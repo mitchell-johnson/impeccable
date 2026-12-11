@@ -1,0 +1,14 @@
+{
+  "id": "field-notes",
+  "name": "Field Notes",
+  "lineage": "Natural history notebook",
+  "layout": "A broad specimen plate beside a narrow observation column.",
+  "material": "Warm paper with moss-green annotations.",
+  "typography": "Literary serif titles and compact sans-serif captions.",
+  "behavior": "Number specimens, keep labels adjacent, and stack each plate above its notes on small screens.",
+  "palette": [
+    "#f6f1df",
+    "#253427",
+    "#385841"
+  ]
+}

@@ -70,4 +70,4 @@ plugin/** linguist-generated
 cursor-plugin/** linguist-generated
 
 # These names identify compiled release assets, including in Windows checkouts.
-offline/engines/** binary
+*.wasm binary

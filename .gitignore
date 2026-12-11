@@ -88,7 +88,7 @@ src/lib/impeccable/__runtime.js
 **/skills/impeccable/scripts/config.json
 
 # Extension build artifacts
-extension/detector/
+# Detector artifacts are tracked so the unpacked extension works from a checkout.
 # A browser test's walk address for the unpacked build (extension/walks/link.js)
 extension/outing.json
 

@@ -31,7 +31,7 @@ The browser extension ships three fonts under `extension/fonts/`, each with its 
 
 ## Consent rules in the browser extension
 
-The browser extension's journeys answer cookie and consent banners with DuckDuckGo's autoconsent: its engine and rule set, unmodified, ship in `extension/walks/consent-rules.js` behind a small bridge of our own.
+The upstream browser extension used DuckDuckGo’s autoconsent for consent handling.
 
 **Original work:** https://github.com/duckduckgo/autoconsent (its `dist/autoconsent.playwright.js` and `rules/compact-rules.json`, at the version named on the first line of `consent-rules.js`)
 **Original license:** Mozilla Public License 2.0, https://mozilla.org/MPL/2.0/ (the whole of `consent-rules.js`, our bridge included; the rest of this repository is Apache-2.0)
@@ -45,4 +45,4 @@ The `scripts/data/guides` directory in each skill contains copies from these pin
 - The DESIGN.md specification from google-labs-code/design.md, revision `326ec860e51fce0241ce4d750df0fe880a374759`, Apache-2.0. [Source](https://github.com/google-labs-code/design.md/blob/326ec860e51fce0241ce4d750df0fe880a374759/docs/spec.md)
 - Anthropic's frontend-design skill, revision `c82f95bc9d46711013adb11f692bcd915f559ce0`, Apache-2.0. [Source](https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/frontend-design)
 
-The offline engines are unmodified Impeccable engine-v0.1.35 release assets. The installer checks each against the release digest recorded in the Impeccable source repository. [Release](https://github.com/pbakaus/impeccable/releases/tag/engine-v0.1.35)
+The six bundled catalog entries and their selection interface were authored for this fork. The portable detector is built from Impeccable’s Rust text and HTML engines. The file tools use the local Rust implementations through Node’s WASI runtime.

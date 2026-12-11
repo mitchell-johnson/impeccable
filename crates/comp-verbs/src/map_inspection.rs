@@ -451,7 +451,7 @@ pub fn run(argv: &[String], io: &mut Io, comp: &Image, comp_path: &str) -> i32 {
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap_or_default()
                 .as_nanos(),
-            std::process::id()
+            impeccable_common::local_process_id()
         );
         let output = arg(argv, "out-dir").unwrap_or(&default);
         write_report(&io.cwd.join(output), comp, &mut report)?;

@@ -1,0 +1,14 @@
+{
+  "id": "night-transit",
+  "name": "Night Transit",
+  "lineage": "Railway departure board",
+  "layout": "A timetable whose columns line up across the entire screen.",
+  "material": "Ink blue panels with amber departure signals.",
+  "typography": "Tabular numerals and condensed sans-serif station names.",
+  "behavior": "Use persistent route labels and expose changes in words as well as color. Collapse secondary stops first.",
+  "palette": [
+    "#111e30",
+    "#fff3c8",
+    "#ffcc6d"
+  ]
+}

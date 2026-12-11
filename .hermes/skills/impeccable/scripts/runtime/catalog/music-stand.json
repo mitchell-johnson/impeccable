@@ -1,0 +1,14 @@
+{
+  "id": "music-stand",
+  "name": "Music Stand",
+  "lineage": "Annotated rehearsal score",
+  "layout": "Repeated horizontal staves separate the ensemble overview from individual parts.",
+  "material": "Ivory sheets, nearly black notation and cobalt pencil marks.",
+  "typography": "Sharp serif movement titles and small uppercase part labels.",
+  "behavior": "Align related events vertically. Keep measure numbers visible as individual parts fold into a single column.",
+  "palette": [
+    "#f8f6eb",
+    "#25252b",
+    "#33459a"
+  ]
+}

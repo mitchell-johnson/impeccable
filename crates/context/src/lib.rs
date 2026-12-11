@@ -5,6 +5,10 @@
 pub mod jsp;
 pub mod util;
 pub mod url;
+#[cfg(not(target_os = "wasi"))]
+pub mod http;
+#[cfg(target_os = "wasi")]
+#[path = "http_wasi.rs"]
 pub mod http;
 pub mod provider;
 pub mod hook_markers;

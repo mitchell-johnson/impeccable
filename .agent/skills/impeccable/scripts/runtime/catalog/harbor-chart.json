@@ -1,0 +1,14 @@
+{
+  "id": "harbor-chart",
+  "name": "Harbor Chart",
+  "lineage": "Coastal navigation chart",
+  "layout": "A chart field with a fixed legend and a route running between named stops.",
+  "material": "Pale sea-blue grounds and deep navy route lines.",
+  "typography": "Humanist sans-serif headings with an italic serif for place names.",
+  "behavior": "Give each route a line pattern and each stop a label. On narrow screens turn the route into a sequence.",
+  "palette": [
+    "#e6f2ef",
+    "#153b4d",
+    "#22666a"
+  ]
+}

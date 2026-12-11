@@ -14,7 +14,7 @@ fn hash_unit(key: &str) -> f64 {
 /// JS: Math.random() substitute; only used with no key.
 fn random_unit() -> f64 {
     let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
-    let mut x = (t as u64) ^ (std::process::id() as u64).wrapping_mul(0x9E3779B97F4A7C15);
+    let mut x = (t as u64) ^ (impeccable_common::local_process_id() as u64).wrapping_mul(0x9E3779B97F4A7C15);
     x ^= x >> 33;
     x = x.wrapping_mul(0xff51afd7ed558ccd);
     x ^= x >> 33;

@@ -1312,7 +1312,9 @@ fn regex_only_note(n: usize, exts: &BTreeSet<String>, ports: &BTreeSet<u32>) -> 
         if n == 1 { "" } else { "s" },
         if listed.is_empty() { String::new() } else { format!(" ({})", listed.join(", ")) }
     );
-    if ports.is_empty() {
+    if cfg!(target_os = "wasi") {
+        note.push_str("Scan the built HTML or use the bundled browser detector on a local preview.\n");
+    } else if ports.is_empty() {
         note.push_str(
             "For the full check, scan the running dev server (npx impeccable detect http://localhost:PORT) or a static site's built .html.\n",
         );
@@ -1428,7 +1430,7 @@ fn scan_targets(
             continue;
         };
         if stat.is_dir() {
-            if !ctx.json_mode && !ctx.quiet_mode && !ctx.github_mode && !ctx.sarif_mode {
+            if !cfg!(target_os = "wasi") && !ctx.json_mode && !ctx.quiet_mode && !ctx.github_mode && !ctx.sarif_mode {
                 if let Some(fw) = detect_framework_config(&resolved) {
                     ctx.dev_server_ports.insert(fw.port);
                     let probe = is_port_listening(fw.port, Some(fw.fingerprint));

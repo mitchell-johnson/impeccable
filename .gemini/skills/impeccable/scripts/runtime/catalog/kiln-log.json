@@ -1,0 +1,14 @@
+{
+  "id": "kiln-log",
+  "name": "Kiln Log",
+  "lineage": "Ceramic firing record",
+  "layout": "A sequence of firing stages beside a generous tile showing the current glaze.",
+  "material": "Chalk, iron oxide and dark charcoal.",
+  "typography": "Broad serif stage names with monospaced temperature readings.",
+  "behavior": "Group controls by stage. Identify each state by its firing temperature and a plain-language label.",
+  "palette": [
+    "#f3e7da",
+    "#332b28",
+    "#934c36"
+  ]
+}

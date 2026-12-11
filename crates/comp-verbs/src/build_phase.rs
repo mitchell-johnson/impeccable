@@ -1016,8 +1016,6 @@ fn write_scaffold(io: &Io, spec: &Value) -> Scaffold {
     let mut vars: Vec<String> = vec![":root {".into()];
     let mut rules: Vec<String> = Vec::new();
     let mut body_parts: Vec<String> = Vec::new();
-    let mut font_links: Vec<String> = Vec::new();
-    let mut seen_links = std::collections::HashSet::new();
     for rr in spec_regions(spec) {
         if rr.get("kind").and_then(Value::as_str) == Some("band") {
             continue;
@@ -1046,14 +1044,6 @@ fn write_scaffold(io: &Io, spec: &Value) -> Scaffold {
                 })
                 .unwrap_or_default();
             vars.push(format!("  --r-{id}-cap: {}px;{font_seg}{fam_seg}", cap as i64));
-        }
-        if let Some(c) = chosen {
-            if let Some(fam) = c.get("family").and_then(Value::as_str) {
-                let key = format!("{fam}:{}", util::fmt_value(c.get("weight").unwrap_or(&Value::Null)));
-                if seen_links.insert(key.clone()) {
-                    font_links.push(key);
-                }
-            }
         }
         rules.push(format!(".r-{id} {{ position: absolute; left: var(--r-{id}-x); top: var(--r-{id}-y); width: var(--r-{id}-w); height: var(--r-{id}-h); }}"));
         let note = rr.get("note").and_then(Value::as_str).unwrap_or(&id);
@@ -1098,25 +1088,10 @@ fn write_scaffold(io: &Io, spec: &Value) -> Scaffold {
     let css = css_lines.join("\n");
     let css_path = format!("{dir}/layout.css");
     let _ = std::fs::write(abs(io, &css_path), &css);
-    let link = if !font_links.is_empty() {
-        let fams = font_links
-            .iter()
-            .map(|f| {
-                let parts: Vec<&str> = f.splitn(2, ':').collect();
-                let fam = parts[0];
-                let wt = parts.get(1).copied().unwrap_or("");
-                format!("family={}:wght@{wt}", encode_family(fam))
-            })
-            .collect::<Vec<_>>()
-            .join("&");
-        format!("  <link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?{fams}&display=swap\">\n")
-    } else {
-        String::new()
-    };
     let body_bg = spec.pointer("/palette/0/hex").and_then(Value::as_str).unwrap_or("#fff");
     let comp_name = basename(spec.get("comp").and_then(Value::as_str).unwrap_or(""));
     let html = format!(
-        "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Scaffold reference: {comp_name}</title>\n{link}  <link rel=\"stylesheet\" href=\"layout.css\">\n  <style>html,body{{margin:0}}body{{background:{body_bg}}}.region{{box-sizing:border-box}}.region.text p{{white-space:pre-wrap}}</style>\n</head>\n<body>\n<!-- Reference only. Every region sits at its measured box inside a comp-aspect frame. Take the boxes (layout.css), keep your own semantic structure. -->\n<main class=\"comp-frame\" style=\"max-width:{w}px\">\n{}\n</main>\n</body>\n</html>\n",
+        "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Scaffold reference: {comp_name}</title>\n  <link rel=\"stylesheet\" href=\"layout.css\">\n  <style>html,body{{margin:0}}body{{background:{body_bg}}}.region{{box-sizing:border-box}}.region.text p{{white-space:pre-wrap}}</style>\n</head>\n<body>\n<!-- Reference only. Every region sits at its measured box inside a comp-aspect frame. Take the boxes (layout.css), keep your own semantic structure. -->\n<main class=\"comp-frame\" style=\"max-width:{w}px\">\n{}\n</main>\n</body>\n</html>\n",
         body_parts.join("\n")
     );
     let html_path = format!("{dir}/hero-reference.html");
@@ -1124,23 +1099,7 @@ fn write_scaffold(io: &Io, spec: &Value) -> Scaffold {
     Scaffold { dir, css: css_path, html: html_path }
 }
 
-fn encode_family(fam: &str) -> String {
-    // encodeURIComponent(fam).replace(/%20/g, '+')
-    let mut out = String::new();
-    for ch in fam.chars() {
-        if ch == ' ' {
-            out.push('+');
-        } else if ch.is_ascii_alphanumeric() || matches!(ch, '-' | '_' | '.' | '!' | '~' | '*' | '\'' | '(' | ')') {
-            out.push(ch);
-        } else {
-            let mut buf = [0u8; 4];
-            for b in ch.encode_utf8(&mut buf).bytes() {
-                out.push_str(&format!("%{b:02X}"));
-            }
-        }
-    }
-    out
-}
+
 
 // ---- hero readings ---------------------------------------------------------
 
@@ -1614,7 +1573,7 @@ fn gate_hero(
 
 fn atomic_report(path: &Path, report: &Value) -> Result<(), String> {
     static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-    let temp = path.with_extension(format!("tmp-{}-{}", std::process::id(), NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+    let temp = path.with_extension(format!("tmp-{}-{}", impeccable_common::local_process_id(), NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
     let result = (|| {
         if let Some(parent) = path.parent() { std::fs::create_dir_all(parent)?; }
         std::fs::write(&temp, util::json_pretty(report))?;
@@ -1652,7 +1611,7 @@ fn unavailable_report(io: &Io, out_dir: &str, gate: &Gate, phase: &str) -> Resul
 fn quarantine_comparison_artifacts(out_dir: &Path) -> Result<Value, String> {
     static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let quarantine = loop {
-        let candidate = out_dir.join(format!("invalid-comparison-{}-{}", std::process::id(), NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+        let candidate = out_dir.join(format!("invalid-comparison-{}-{}", impeccable_common::local_process_id(), NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
         match std::fs::create_dir(&candidate) {
             Ok(()) => break candidate,
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
@@ -3020,7 +2979,7 @@ mod transparency_guidance_tests {
 
     #[test]
     fn saving_the_state_keeps_it_out_of_git() {
-        let dir = std::env::temp_dir().join(format!("build-state-ignored-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("build-state-ignored-{}", impeccable_common::local_process_id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let (io, _) = Io::captured("", dir.clone(), Default::default());
@@ -3048,7 +3007,7 @@ mod transparency_guidance_tests {
 
     #[test]
     fn spent_runtime_output_skips_what_a_reship_reads() {
-        let dir = std::env::temp_dir().join(format!("build-spent-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("build-spent-{}", impeccable_common::local_process_id()));
         let _ = std::fs::remove_dir_all(&dir);
         for rel in [
             ".impeccable/mocks/.gitignore", ".impeccable/mocks/comp-1.png", ".impeccable/mocks/comp-1.png.json",
@@ -3072,7 +3031,7 @@ mod transparency_guidance_tests {
 
     #[test]
     fn candidate_check_never_replaces_selection_or_persists_gate_receipts() {
-        let dir = std::env::temp_dir().join(format!("plate-candidate-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("plate-candidate-{}", impeccable_common::local_process_id()));
         std::fs::create_dir_all(dir.join(BUILD_DIR)).unwrap();
         let image = r::create_image(64,64,[20,70,110,255]);
         let bytes = png_io::encode_png(&image, &[]).unwrap();
@@ -3145,7 +3104,7 @@ mod transparency_guidance_tests {
 
     #[test]
     fn non_text_control_keeps_geometry_checks_without_lettering_advice() {
-        let dir = std::env::temp_dir().join(format!("control-readings-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("control-readings-{}", impeccable_common::local_process_id()));
         std::fs::create_dir_all(&dir).unwrap();
         for (name, y) in [("comp.png", 35.0), ("build.png", 65.0)] {
             let mut image = r::create_image(400, 100, [255, 255, 255, 255]);
@@ -3214,7 +3173,7 @@ mod transparency_guidance_tests {
                 Err("entry bytes changed".into())
             }
         }
-        let dir = std::env::temp_dir().join(format!("native-entry-stale-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("native-entry-stale-{}", impeccable_common::local_process_id()));
         std::fs::create_dir_all(dir.join("review")).unwrap();
         let (io, _) = Io::captured("", dir.clone(), Default::default());
         atomic_report(
@@ -3250,7 +3209,7 @@ mod transparency_guidance_tests {
     #[test]
     fn requested_native_capture_cannot_fall_back_to_saved_receipts() {
         let dir =
-            std::env::temp_dir().join(format!("native-entry-no-renderer-{}", std::process::id()));
+            std::env::temp_dir().join(format!("native-entry-no-renderer-{}", impeccable_common::local_process_id()));
         std::fs::create_dir_all(&dir).unwrap();
         let (io, _) = Io::captured(
             "",
@@ -3273,7 +3232,7 @@ mod transparency_guidance_tests {
 
     #[test]
     fn plate_gate_scores_sparse_and_partial_alpha_on_the_sampled_ground() {
-        let dir = std::env::temp_dir().join(format!("impeccable-plate-alpha-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("impeccable-plate-alpha-{}", impeccable_common::local_process_id()));
         std::fs::create_dir_all(dir.join(BUILD_DIR)).unwrap();
         let (io, _) = Io::captured("", dir.clone(), Default::default());
         let spec = json!({"comp": "comp.png", "regions": [{
@@ -3309,7 +3268,7 @@ mod transparency_guidance_tests {
 
     #[test]
     fn missing_plate_guidance_uses_the_configured_launcher() {
-        let dir = std::env::temp_dir().join(format!("impeccable-plate-launcher-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("impeccable-plate-launcher-{}", impeccable_common::local_process_id()));
         std::fs::create_dir_all(dir.join(BUILD_DIR)).unwrap();
         std::fs::write(dir.join(SPEC_PATH), json!({"comp":"comp.png","regions": [{"id": "art", "medium": "raster", "plate": "missing.png"}]}).to_string()).unwrap();
         std::fs::write(dir.join("comp.png"), png_io::encode_png(&r::create_image(8,8,[255,255,255,255]), &[]).unwrap()).unwrap();
@@ -3323,7 +3282,7 @@ mod transparency_guidance_tests {
 
     #[test]
     fn launcher_paths_are_quoted_but_command_prefixes_are_preserved() {
-        let dir = std::env::temp_dir().join(format!("impeccable-launcher-quoting-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("impeccable-launcher-quoting-{}", impeccable_common::local_process_id()));
         std::fs::create_dir_all(dir.join("my tools")).unwrap();
         let relative = if cfg!(windows) { "my tools/impeccable.cmd" } else { "my tools/impeccable" };
         let launcher = dir.join(relative);
@@ -3350,7 +3309,7 @@ mod transparency_guidance_tests {
     #[cfg(unix)]
     fn printed_launcher_path_survives_shell_parsing() {
         use std::os::unix::fs::PermissionsExt;
-        let dir = std::env::temp_dir().join(format!("impeccable-launcher-shell-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("impeccable-launcher-shell-{}", impeccable_common::local_process_id()));
         let launcher = dir.join("user's $assets `literal`/impeccable");
         std::fs::create_dir_all(launcher.parent().unwrap()).unwrap();
         std::fs::write(&launcher, "#!/bin/sh\nprintf '%s\\n' \"$@\"\n").unwrap();

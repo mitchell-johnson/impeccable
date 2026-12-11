@@ -48,7 +48,7 @@ globalThis.ImpeccableReport = (() => {
    * Only a plain registry id: a rule pack's own rules (Detector Pro) get pages of their own later, not linked yet.
    */
   function pageFor(type) {
-    return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(type ?? '')) ? `https://impeccable.style/slop/${type}/` : null;
+    return null;
   }
 
   function fixSkillFor(finding) {
@@ -120,7 +120,7 @@ globalThis.ImpeccableReport = (() => {
     }
 
     lines.push('---');
-    lines.push('Detected by [Impeccable](https://impeccable.style). Skills are suggestions, not required.');
+    lines.push('Detected by Impeccable. Skills are suggestions, not required.');
     return lines.join('\n');
   }
 

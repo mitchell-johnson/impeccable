@@ -1,0 +1,15 @@
+[package]
+name = "impeccable-local-tools"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+impeccable-common.workspace = true
+impeccable-comp-verbs.workspace = true
+impeccable-core.workspace = true
+impeccable-context.workspace = true
+impeccable-detect.workspace = true
+impeccable-html = { workspace = true, default-features = false }
+impeccable-hook.workspace = true

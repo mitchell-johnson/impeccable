@@ -235,3 +235,11 @@ mod tests {
         assert_eq!(io.stdin(), "hello");
     }
 }
+
+/// Identifier for temporary sibling files used in atomic writes.
+pub fn local_process_id() -> u32 {
+    #[cfg(target_os = "wasi")]
+    { std::env::var("IMPECCABLE_PROCESS_ID").ok().and_then(|v| v.parse().ok()).unwrap_or(0) }
+    #[cfg(not(target_os = "wasi"))]
+    { std::process::id() }
+}
